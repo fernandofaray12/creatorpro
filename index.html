@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreatorHub — O teu painel de crescimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #085041; --green-mid: #0F6E56;
+    --yt: #D85A30; --ig: #993556; --tk: #26215C;
+    --bg: #F7F6F2; --surface: #FFFFFF; --border: rgba(0,0,0,0.08);
+    --text: #1A1A18; --text-2: #6B6B67; --text-3: #A8A8A4;
+    --amber: #FAEEDA; --amber-text: #854F0B;
+    --blue: #E6F1FB; --blue-text: #0C447C;
+    --red-bg: #FCEBEB; --red-text: #A32D2D;
+    --radius: 12px; --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  code, .mono { font-family: 'DM Mono', monospace; }
+
+  /* Layout */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; }
+  .main { margin-left: 220px; flex: 1; padding: 32px; max-width: 1100px; }
+
+  /* Brand */
+  .brand { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 20px; }
+  .brand-icon { width: 34px; height: 34px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; flex-shrink: 0; }
+  .brand-name { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.1; }
+  .brand-pro { font-size: 9px; font-weight: 600; color: var(--green); letter-spacing: 1px; }
+
+  /* Nav */
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text-3); letter-spacing: .8px; padding: 4px 8px; margin: 12px 0 4px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--text-2); cursor: pointer; transition: all .15s; border: none; background: none; width: 100%; text-align: left; font-family: 'DM Sans', sans-serif; }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: var(--green-light); color: var(--green-dark); font-weight: 500; }
+  .nav-item i { font-size: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: #D85A30; color: #fff; border-radius: 20px; font-size: 9px; font-weight: 600; padding: 1px 6px; }
+
+  /* Header */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 600; color: var(--text); }
+  .page-sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* Buttons */
+  .btn { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-mid); }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .btn-outline { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); color: var(--text); }
+
+  /* Metrics */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .metric { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .metric-label { font-size: 11px; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; font-weight: 500; letter-spacing: .3px; }
+  .metric-value { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1; }
+  .metric-delta { font-size: 11px; color: var(--green); margin-top: 5px; display: flex; align-items: center; gap: 3px; }
+  .metric-bar { height: 3px; background: var(--bg); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .metric-bar-fill { height: 100%; border-radius: 2px; background: var(--green); }
+
+  /* Cards */
+  .card { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .card-title i { font-size: 16px; vertical-align: -2px; margin-right: 6px; }
+
+  /* Section */
+  .sec { display: none; }
+  .sec.on { display: block; }
+
+  /* Grid layouts */
+  .grid2 { display: grid; grid-template-columns: 1fr 260px; gap: 16px; }
+  .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .gap16 { display: flex; flex-direction: column; gap: 16px; }
+
+  /* Tags */
+  .tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+  .tag-green { background: var(--green-light); color: var(--green-dark); }
+  .tag-amber { background: var(--amber); color: var(--amber-text); }
+  .tag-blue { background: var(--blue); color: var(--blue-text); }
+  .tag-red { background: var(--red-bg); color: var(--red-text); }
+  .tag-gray { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-hd { font-size: 10px; color: var(--text-3); text-align: center; padding: 3px 0; font-weight: 600; letter-spacing: .3px; }
+  .cal-d { min-height: 54px; border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 5px; font-size: 11px; color: var(--text-2); cursor: pointer; transition: all .15s; }
+  .cal-d:hover { border-color: var(--green); background: var(--green-light); }
+  .cal-d.today { border-color: var(--green); background: var(--green-light); }
+  .cal-d.today .dn { color: var(--green-dark); font-weight: 600; }
+  .cal-d.old { opacity: 0.35; }
+  .dn { margin-bottom: 3px; font-size: 11px; }
+  .pdot { width: 15px; height: 15px; border-radius: 4px; margin: 1px 1px 0 0; display: inline-flex; align-items: center; justify-content: center; font-size: 7px; color: #fff; font-weight: 600; }
+  .p-yt { background: var(--yt); }
+  .p-ig { background: var(--ig); }
+  .p-tk { background: var(--tk); }
+  .cal-legend { display: flex; gap: 12px; margin-top: 10px; align-items: center; }
+  .cal-leg-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-2); }
+
+  /* Queue */
+  .q-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 7px; cursor: pointer; transition: all .15s; }
+  .q-item:hover { background: var(--green-light); }
+  .q-thumb { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .q-title { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-meta { font-size: 10px; color: var(--text-3); margin-top: 2px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .plat-pill { width: 15px; height: 15px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 7px; color: #fff; font-weight: 700; }
+
+  /* Platform bars */
+  .plat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .plat-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .plat-bar { flex: 1; height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .plat-fill { height: 100%; border-radius: 3px; }
+
+  /* Forms */
+  label.flabel { font-size: 11px; color: var(--text-2); margin-bottom: 4px; display: block; font-weight: 500; }
+  select, textarea, input[type=text] { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 11px; font-size: 13px; background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; transition: border .15s; }
+  select:focus, textarea:focus, input[type=text]:focus { border-color: var(--green); }
+  textarea { resize: none; line-height: 1.6; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+
+  /* Platform toggle */
+  .ptag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ptag { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--text-2); background: transparent; font-family: 'DM Sans', sans-serif; transition: all .15s; font-weight: 500; }
+  .ptag.on-yt { background: var(--yt); color: #fff; border-color: transparent; }
+  .ptag.on-ig { background: var(--ig); color: #fff; border-color: transparent; }
+  .ptag.on-tk { background: var(--tk); color: #fff; border-color: transparent; }
+
+  /* Result box */
+  .result-box { background: var(--bg); border-radius: var(--radius-sm); padding: 14px; font-size: 13px; color: var(--text); line-height: 1.7; min-height: 200px; white-space: pre-wrap; border: 1px solid var(--border); }
+  .result-empty { color: var(--text-3); display: flex; align-items: center; justify-content: center; min-height: 200px; font-size: 13px; }
+
+  /* History */
+  .hist-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 6px; cursor: pointer; transition: all .15s; }
+  .hist-item:hover { background: var(--green-light); }
+  .hist-txt { font-size: 12px; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .hist-date { font-size: 10px; color: var(--text-3); flex-shrink: 0; }
+
+  /* Heatmap */
+  .heatmap { display: grid; grid-template-columns: 36px repeat(7, 1fr); gap: 3px; }
+  .hm-label { font-size: 9px; color: var(--text-3); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-weight: 500; }
+  .hm-day { font-size: 9px; color: var(--text-3); text-align: center; padding-bottom: 3px; font-weight: 600; letter-spacing: .3px; }
+  .hm-cell { height: 22px; border-radius: 4px; cursor: pointer; position: relative; transition: transform .1s; }
+  .hm-cell:hover { transform: scale(1.15); }
+  .hm-cell:hover::after { content: attr(data-t); position: absolute; bottom: 115%; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; border-radius: 5px; padding: 3px 7px; font-size: 10px; white-space: nowrap; z-index: 10; pointer-events: none; font-family: 'DM Sans', sans-serif; }
+
+  /* Platform selector for heatmap */
+  .psel-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+  .psel { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); color: var(--text-2); background: transparent; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all .15s; }
+  .psel.a-yt { background: #FAECE7; color: #993C1D; border-color: var(--yt); }
+  .psel.a-ig { background: #FBEAF0; color: #72243E; border-color: var(--ig); }
+  .psel.a-tk { background: #EEEDFE; color: #26215C; border-color: var(--tk); }
+
+  /* Best slots */
+  .bslot { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 6px; }
+  .bslot-time { font-size: 20px; font-weight: 600; color: var(--text); min-width: 52px; }
+
+  /* Series */
+  .scard { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: all .15s; background: var(--surface); }
+  .scard:hover { border-color: var(--green); background: var(--green-light); }
+  .scard.on { border: 2px solid var(--green); background: var(--green-light); }
+  .scard-em { font-size: 22px; margin-bottom: 7px; }
+  .scard-t { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .scard-s { font-size: 11px; color: var(--text-2); }
+
+  /* Episode */
+  .ep { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 5px; }
+  .ep-n { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ep-t { font-size: 12px; font-weight: 500; color: var(--text); }
+  .ep-s { font-size: 10px; color: var(--text-3); }
+
+  /* Analytics bars */
+  .vid-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius-sm); margin-bottom: 6px; border: 1px solid var(--border); background: var(--surface); }
+  .vid-thumb { width: 42px; height: 30px; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
+  .mini-bar { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .mini-fill { height: 100%; border-radius: 2px; }
+
+  /* SEO rows */
+  .seo-row { padding: 10px 12px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 7px; display: flex; align-items: flex-start; gap: 10px; }
+  .seo-score { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .score-a { background: var(--green-light); color: var(--green-dark); }
+  .score-b { background: var(--amber); color: var(--amber-text); }
+  .score-c { background: var(--red-bg); color: var(--red-text); }
+
+  /* Collab */
+  .collab-row { display: flex; align-items: center; gap: 10px; padding: 9px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 6px; }
+  .cav { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+  /* Notifs */
+  .notif-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: var(--radius-sm); margin-bottom: 6px; border-left: 3px solid transparent; }
+  .notif-row.unread { background: var(--green-light); border-left-color: var(--green); }
+  .notif-row.read { background: var(--bg); }
+  .notif-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+
+  /* Tasks */
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 6px; }
+  .task-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Goal bar */
+  .goal-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .goal-fill { height: 100%; background: var(--green); border-radius: 4px; }
+
+  /* Dashed add */
+  .add-dashed { width: 100%; padding: 10px; background: transparent; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); color: var(--text-3); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 8px; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+  .add-dashed:hover { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+  /* Tip */
+  .tip { background: var(--green-light); border-radius: var(--radius-sm); padding: 12px; }
+  .tip-t { font-size: 12px; font-weight: 600; color: var(--green-dark); margin-bottom: 4px; }
+  .tip-b { font-size: 11px; color: var(--green-mid); line-height: 1.6; }
+
+  /* Spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin .8s linear infinite; display: inline-block; }
+
+  /* Repurpose */
+  .repurpose-box { padding: 12px; background: var(--bg); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); margin-bottom: 6px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon"><i class="ti ti-player-play"></i></div>
+    <div>
+      <div class="brand-name">CreatorHub</div>
+      <div class="brand-pro">PRO</div>
+    </div>
+  </div>
+
+  <div class="nav-section">CONTEÚDO</div>
+  <button class="nav-item active" onclick="go('calendar',this)"><i class="ti ti-calendar"></i> Calendário</button>
+  <button class="nav-item" onclick="go('generator',this)"><i class="ti ti-sparkles"></i> Gerador IA</button>
+  <button class="nav-item" onclick="go('series',this)"><i class="ti ti-stack-2"></i> Séries</button>
+
+  <div class="nav-section">CRESCIMENTO</div>
+  <button class="nav-item" onclick="go('analytics',this)"><i class="ti ti-chart-bar"></i> Analytics</button>
+  <button class="nav-item" onclick="go('seo',this)"><i class="ti ti-search"></i> SEO</button>
+  <button class="nav-item" onclick="go('horarios',this)"><i class="ti ti-clock"></i> Melhores Horários</button>
+
+  <div class="nav-section">EQUIPA</div>
+  <button class="nav-item" onclick="go('collab',this)"><i class="ti ti-users"></i> Equipa</button>
+  <button class="nav-item" onclick="go('notifs',this)"><i class="ti ti-bell"></i> Alertas <span class="nav-badge">3</span></button>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- MÉTRICAS (sempre visíveis) -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-users" style="font-size:13px"></i> Seguidores</div>
+      <div class="metric-value">127,4K</div>
+      <div class="metric-delta"><i class="ti ti-trending-up" style="font-size:12px"></i> +2.340 esta semana</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:72%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-eye" style="font-size:13px"></i> Views (30d)</div>
+      <div class="metric-value">2,1M</div>
+      <div class="metric-delta"><i class="ti ti-trending-up" style="font-size:12px"></i> +18% vs anterior</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:85%"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-clock" style="font-size:13px"></i> Retenção média</div>
+      <div class="metric-value">58%</div>
+      <div class="metric-delta"><i class="ti ti-trending-up" style="font-size:12px"></i> +4% este mês</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:58%;background:#378ADD"></div></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-heart" style="font-size:13px"></i> Engajamento</div>
+      <div class="metric-value">6,8%</div>
+      <div class="metric-delta"><i class="ti ti-trending-up" style="font-size:12px"></i> Acima da média</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:68%;background:#7F77DD"></div></div>
+    </div>
+  </div>
+
+  <!-- CALENDÁRIO -->
+  <div id="tab-calendar" class="sec on">
+    <div class="page-header">
+      <div><div class="page-title">Calendário de conteúdo</div><div class="page-sub">Maio 2026 — 18 publicações planeadas</div></div>
+      <div class="header-actions"><button class="btn btn-primary"><i class="ti ti-plus"></i> Novo conteúdo</button></div>
+    </div>
+    <div class="grid2">
+      <div class="gap16">
+        <div class="card">
+          <div class="card-title"><span><i class="ti ti-calendar"></i> Maio 2026</span></div>
+          <div class="cal-grid">
+            <div class="cal-hd">DOM</div><div class="cal-hd">SEG</div><div class="cal-hd">TER</div><div class="cal-hd">QUA</div><div class="cal-hd">QUI</div><div class="cal-hd">SEX</div><div class="cal-hd">SÁB</div>
+            <div class="cal-d old"><div class="dn">27</div></div><div class="cal-d old"><div class="dn">28</div></div><div class="cal-d old"><div class="dn">29</div></div><div class="cal-d old"><div class="dn">30</div></div><div class="cal-d old"><div class="dn">1</div></div>
+            <div class="cal-d"><div class="dn">2</div><span class="pdot p-yt">▶</span><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">3</div><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">4</div></div>
+            <div class="cal-d"><div class="dn">5</div><span class="pdot p-yt">▶</span></div>
+            <div class="cal-d"><div class="dn">6</div><span class="pdot p-ig">I</span><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">7</div></div>
+            <div class="cal-d"><div class="dn">8</div><span class="pdot p-yt">▶</span><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">9</div><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">10</div></div>
+            <div class="cal-d"><div class="dn">11</div><span class="pdot p-yt">▶</span></div>
+            <div class="cal-d"><div class="dn">12</div><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">13</div><span class="pdot p-yt">▶</span><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">14</div></div>
+            <div class="cal-d"><div class="dn">15</div><span class="pdot p-yt">▶</span><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">16</div><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">17</div></div>
+            <div class="cal-d"><div class="dn">18</div><span class="pdot p-yt">▶</span></div>
+            <div class="cal-d"><div class="dn">19</div><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">20</div><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">21</div></div>
+            <div class="cal-d"><div class="dn">22</div><span class="pdot p-yt">▶</span><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">23</div><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">24</div></div>
+            <div class="cal-d"><div class="dn">25</div><span class="pdot p-yt">▶</span></div>
+            <div class="cal-d"><div class="dn">26</div><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">27</div><span class="pdot p-yt">▶</span><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">28</div></div>
+            <div class="cal-d today"><div class="dn">29</div><span class="pdot p-yt">▶</span><span class="pdot p-ig">I</span><span class="pdot p-tk">T</span></div>
+            <div class="cal-d"><div class="dn">30</div><span class="pdot p-ig">I</span></div>
+            <div class="cal-d"><div class="dn">31</div><span class="pdot p-yt">▶</span></div>
+          </div>
+          <div class="cal-legend">
+            <span style="font-size:10px;color:var(--text-3);font-weight:600">LEGENDA</span>
+            <span class="cal-leg-item"><span class="pdot p-yt" style="width:13px;height:13px">▶</span> YouTube</span>
+            <span class="cal-leg-item"><span class="pdot p-ig" style="width:13px;height:13px">I</span> Instagram</span>
+            <span class="cal-leg-item"><span class="pdot p-tk" style="width:13px;height:13px">T</span> TikTok</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span><i class="ti ti-list"></i> Fila de publicação</span></div>
+          <div class="q-item"><div class="q-thumb" style="background:#FAEEDA"><i class="ti ti-player-play" style="color:#854F0B"></i></div><div style="flex:1;min-width:0"><div class="q-title">Como eu edito os meus vídeos em 1 hora</div><div class="q-meta"><span>Hoje 20h00</span><span class="plat-pill" style="background:var(--yt)">▶</span><span class="plat-pill" style="background:var(--ig)">I</span><span class="plat-pill" style="background:var(--tk)">T</span><span class="tag tag-green">Agendado</span></div></div></div>
+          <div class="q-item"><div class="q-thumb" style="background:var(--green-light)"><i class="ti ti-player-play" style="color:var(--green-mid)"></i></div><div style="flex:1;min-width:0"><div class="q-title">O meu setup completo para gravar em casa</div><div class="q-meta"><span>Amanhã 18h30</span><span class="plat-pill" style="background:var(--yt)">▶</span><span class="tag tag-green">Agendado</span></div></div></div>
+          <div class="q-item"><div class="q-thumb" style="background:var(--bg)"><i class="ti ti-pencil" style="color:var(--text-3)"></i></div><div style="flex:1;min-width:0"><div class="q-title">Top 5 apps para criadores de conteúdo</div><div class="q-meta"><span>Sem data</span><span class="plat-pill" style="background:var(--yt)">▶</span><span class="plat-pill" style="background:var(--tk)">T</span><span class="tag tag-amber">Rascunho</span></div></div></div>
+          <button class="add-dashed"><i class="ti ti-plus"></i> Adicionar conteúdo</button>
+        </div>
+      </div>
+      <div class="gap16">
+        <div class="card">
+          <div class="card-title" style="font-size:13px"><i class="ti ti-chart-bar"></i> Plataformas</div>
+          <div class="plat-row"><div class="plat-icon" style="background:var(--yt)"><i class="ti ti-player-play" style="font-size:12px"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">YouTube</div><div style="font-size:10px;color:var(--text-3)">84,2K inscritos</div></div><div class="plat-bar" style="width:55px"><div class="plat-fill" style="width:82%;background:var(--yt)"></div></div></div>
+          <div class="plat-row"><div class="plat-icon" style="background:var(--ig)"><i class="ti ti-camera" style="font-size:12px"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">Instagram</div><div style="font-size:10px;color:var(--text-3)">29,7K seguidores</div></div><div class="plat-bar" style="width:55px"><div class="plat-fill" style="width:45%;background:var(--ig)"></div></div></div>
+          <div class="plat-row"><div class="plat-icon" style="background:var(--tk)"><i class="ti ti-music" style="font-size:12px"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">TikTok</div><div style="font-size:10px;color:var(--text-3)">13,5K seguidores</div></div><div class="plat-bar" style="width:55px"><div class="plat-fill" style="width:28%;background:var(--tk)"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size:13px"><i class="ti ti-trending-up"></i> Meta do mês</div>
+          <div style="text-align:center;padding:4px 0">
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;font-weight:500">Meta: 130K seguidores</div>
+            <div class="goal-bar"><div class="goal-fill" style="width:72%"></div></div>
+            <div style="font-size:26px;font-weight:700;color:var(--text)">127,4K</div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px;font-weight:500">Faltam 2.600 — consegues!</div>
+          </div>
+        </div>
+        <div class="card" style="padding:14px"><div class="tip"><div class="tip-t"><i class="ti ti-bulb" style="font-size:13px"></i> Dica do dia</div><div class="tip-b">Reutiliza os teus vídeos do YouTube como Reels e TikToks — adapta só o corte para o formato vertical!</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GERADOR IA -->
+  <div id="tab-generator" class="sec">
+    <div class="page-header">
+      <div><div class="page-title">Gerador de legendas com IA</div><div class="page-sub">Cria legendas, hashtags e títulos otimizados em segundos</div></div>
+    </div>
+    <div class="grid-2col" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-sparkles"></i> Gerar legenda</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="field"><label class="flabel">Sobre o que é o vídeo?</label><textarea id="g-topic" rows="3" placeholder="Ex: Tutorial de edição rápida no celular usando CapCut..."></textarea></div>
+          <div class="field"><label class="flabel">Plataforma</label><div class="ptag-row"><button class="ptag on-yt" id="pt-yt" onclick="tPtag('yt')">YouTube</button><button class="ptag" id="pt-ig" onclick="tPtag('ig')">Instagram</button><button class="ptag" id="pt-tk" onclick="tPtag('tk')">TikTok</button></div></div>
+          <div class="field"><label class="flabel">Tom</label><select id="g-tone"><option value="animado">Animado e motivador</option><option value="informativo">Informativo e direto</option><option value="pessoal">Pessoal e autêntico</option><option value="curioso">Curioso e intrigante</option><option value="engraçado">Engraçado e descontraído</option></select></div>
+          <div class="field"><label class="flabel">Nicho</label><select id="g-niche"><option>Criação de conteúdo</option><option>Tecnologia</option><option>Lifestyle</option><option>Educação</option><option>Entretenimento</option><option>Games</option><option>Fitness</option></select></div>
+          <button class="btn btn-primary" id="g-btn" onclick="genCaption()"><i class="ti ti-sparkles"></i> Gerar com IA</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-file-text"></i> Resultado</div>
+        <div id="g-result" class="result-empty result-box">A legenda aparecerá aqui...</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="copy-btn" onclick="copyR()" style="display:none" class="btn btn-outline"><i class="ti ti-copy"></i> Copiar</button>
+          <button id="save-btn" onclick="saveHist()" style="display:none" class="btn btn-outline"><i class="ti ti-bookmark"></i> Guardar</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-history"></i> Histórico guardado</div>
+      <div id="hist-list"><div style="font-size:12px;color:var(--text-3);padding:4px 0">Nenhuma legenda guardada ainda — gera e clica em "Guardar".</div></div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div id="tab-analytics" class="sec">
+    <div class="page-header"><div><div class="page-title">Analytics</div><div class="page-sub">Desempenho dos teus vídeos e thumbnails</div></div></div>
+    <div class="grid-2col" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-video"></i> Desempenho por vídeo</div>
+        <div class="vid-row"><div class="vid-thumb" style="background:#FAEEDA"><i class="ti ti-player-play" style="color:#854F0B"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">Como editar em 1 hora</div><div style="font-size:10px;color:var(--text-3)">142K views · Retenção 72%</div><div class="mini-bar"><div class="mini-fill" style="width:72%;background:var(--green)"></div></div></div><span class="tag tag-green">Top</span></div>
+        <div class="vid-row"><div class="vid-thumb" style="background:var(--green-light)"><i class="ti ti-player-play" style="color:var(--green-mid)"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">Meu setup completo</div><div style="font-size:10px;color:var(--text-3)">89K views · Retenção 61%</div><div class="mini-bar"><div class="mini-fill" style="width:61%;background:#378ADD"></div></div></div></div>
+        <div class="vid-row"><div class="vid-thumb" style="background:#EEEDFE"><i class="ti ti-player-play" style="color:#534AB7"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">5 erros de iniciantes</div><div style="font-size:10px;color:var(--text-3)">67K views · Retenção 58%</div><div class="mini-bar"><div class="mini-fill" style="width:58%;background:#7F77DD"></div></div></div></div>
+        <div class="vid-row"><div class="vid-thumb" style="background:var(--red-bg)"><i class="ti ti-player-play" style="color:var(--red-text)"></i></div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">Vlog: dia de gravação</div><div style="font-size:10px;color:var(--text-3)">31K views · Retenção 39%</div><div class="mini-bar"><div class="mini-fill" style="width:39%;background:var(--yt)"></div></div></div><span class="tag tag-red">Baixo</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-mouse"></i> CTR de thumbnails</div>
+        <div style="padding:10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:11px;font-weight:600;color:var(--text)">Como editar em 1 hora</span><span style="font-size:13px;font-weight:700;color:var(--green)">12,4%</span></div><div class="mini-bar"><div class="mini-fill" style="width:83%;background:var(--green)"></div></div><div style="font-size:10px;color:var(--text-3);margin-top:3px">Média do canal: 7,2% · Acima da média</div></div>
+        <div style="padding:10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:11px;font-weight:600;color:var(--text)">Meu setup completo</span><span style="font-size:13px;font-weight:700;color:#BA7517">8,1%</span></div><div class="mini-bar"><div class="mini-fill" style="width:54%;background:#EF9F27"></div></div></div>
+        <div style="padding:10px;background:var(--bg);border-radius:var(--radius-sm)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:11px;font-weight:600;color:var(--text)">Vlog: dia de gravação</span><span style="font-size:13px;font-weight:700;color:var(--red-text)">4,3%</span></div><div class="mini-bar"><div class="mini-fill" style="width:29%;background:var(--yt)"></div></div><div style="font-size:10px;color:var(--text-3);margin-top:3px">Abaixo da média — thumbnail fraca</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-scissors"></i> Reaproveitamento de conteúdo <span class="tag tag-blue" style="margin-left:8px">Novo</span></div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="padding:12px;background:var(--bg);border-radius:var(--radius-sm);text-align:center"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px"><i class="ti ti-player-play" style="color:var(--yt)"></i> Vídeo longo</div><div style="font-size:11px;color:var(--text-2)">YouTube · 16:9 · 15-30 min</div><div style="font-size:10px;color:var(--text-3);margin-top:6px">Fonte principal</div></div>
+        <i class="ti ti-arrow-right" style="font-size:24px;color:var(--text-3)"></i>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="repurpose-box"><span class="plat-pill" style="background:var(--ig)">I</span><div><div style="font-size:11px;font-weight:600;color:var(--text)">Reels (60s)</div><div style="font-size:10px;color:var(--text-3)">Melhor momento do vídeo</div></div></div>
+          <div class="repurpose-box"><span class="plat-pill" style="background:var(--tk)">T</span><div><div style="font-size:11px;font-weight:600;color:var(--text)">TikTok (30s)</div><div style="font-size:10px;color:var(--text-3)">Hook dos primeiros 5s</div></div></div>
+          <div class="repurpose-box"><span class="plat-pill" style="background:var(--yt)">▶</span><div><div style="font-size:11px;font-weight:600;color:var(--text)">YT Shorts (30s)</div><div style="font-size:10px;color:var(--text-3)">Corte vertical direto</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO -->
+  <div id="tab-seo" class="sec">
+    <div class="page-header"><div><div class="page-title">Análise de SEO</div><div class="page-sub">Títulos otimizados e palavras-chave com IA</div></div></div>
+    <div class="grid-2col" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-search"></i> Gerar títulos otimizados</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="field"><label class="flabel">Tema do vídeo</label><input type="text" id="seo-topic" placeholder="Ex: edição de vídeo no celular"></div>
+          <div class="field"><label class="flabel">Plataforma</label><select id="seo-plat"><option>YouTube</option><option>Instagram</option><option>TikTok</option></select></div>
+          <button class="btn btn-primary" id="seo-btn" onclick="genSEO()"><i class="ti ti-search"></i> Analisar e gerar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-certificate"></i> Títulos sugeridos</div>
+        <div id="seo-result"><div style="font-size:12px;color:var(--text-3);padding:4px 0">Os títulos aparecem aqui com análise de SEO...</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-tag"></i> Análise de concorrência</div>
+      <div class="grid-3col">
+        <div style="padding:11px;background:var(--bg);border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text-3);margin-bottom:4px;font-weight:600">PALAVRA-CHAVE</div><div style="font-size:13px;font-weight:600;color:var(--text)">edição de vídeo</div><div style="margin-top:7px"><span class="tag tag-amber">Concorrência alta</span></div><div style="font-size:10px;color:var(--text-3);margin-top:5px">980K resultados</div></div>
+        <div style="padding:11px;background:var(--bg);border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text-3);margin-bottom:4px;font-weight:600">PALAVRA-CHAVE</div><div style="font-size:13px;font-weight:600;color:var(--text)">editar vídeo celular</div><div style="margin-top:7px"><span class="tag tag-green">Concorrência média</span></div><div style="font-size:10px;color:var(--text-3);margin-top:5px">214K resultados</div></div>
+        <div style="padding:11px;background:var(--bg);border-radius:var(--radius-sm)"><div style="font-size:10px;color:var(--text-3);margin-bottom:4px;font-weight:600">PALAVRA-CHAVE</div><div style="font-size:13px;font-weight:600;color:var(--text)">CapCut tutorial PT</div><div style="margin-top:7px"><span class="tag tag-green" style="background:#E1F5EE;color:var(--green-dark)">Baixa concorrência</span></div><div style="font-size:10px;color:var(--text-3);margin-top:5px">47K resultados</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORÁRIOS -->
+  <div id="tab-horarios" class="sec">
+    <div class="page-header"><div><div class="page-title">Melhores horários</div><div class="page-sub">Quando publicar para maximizar o alcance no teu público</div></div></div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock"></i> Mapa de calor — engajamento no Brasil</div>
+      <div class="psel-bar">
+        <button class="psel a-yt" id="ps-yt" onclick="selP('yt')"><i class="ti ti-player-play"></i> YouTube</button>
+        <button class="psel" id="ps-ig" onclick="selP('ig')"><i class="ti ti-camera"></i> Instagram</button>
+        <button class="psel" id="ps-tk" onclick="selP('tk')"><i class="ti ti-music"></i> TikTok</button>
+      </div>
+      <div class="grid-2col">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px">Engajamento por hora e dia</div>
+          <div class="heatmap" id="heatmap"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:10px">
+            <span style="font-size:10px;color:var(--text-3);font-weight:600">BAIXO</span>
+            <div style="display:flex;gap:3px"><div style="width:14px;height:9px;border-radius:2px;background:#E1F5EE"></div><div style="width:14px;height:9px;border-radius:2px;background:#9FE1CB"></div><div style="width:14px;height:9px;border-radius:2px;background:#1D9E75"></div><div style="width:14px;height:9px;border-radius:2px;background:#0F6E56"></div><div style="width:14px;height:9px;border-radius:2px;background:#085041"></div></div>
+            <span style="font-size:10px;color:var(--text-3);font-weight:600">ALTO</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px">Melhores slots da semana</div>
+          <div id="best-slots"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SÉRIES -->
+  <div id="tab-series" class="sec">
+    <div class="page-header"><div><div class="page-title">Séries de vídeos</div><div class="page-sub">Planeia e acompanha as tuas séries de conteúdo</div></div></div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-stack-2"></i> As tuas séries</div>
+      <div class="grid-3col" style="margin-bottom:14px">
+        <div class="scard on" id="sc0" onclick="selSerie(0)"><div class="scard-em">🎬</div><div class="scard-t">Do zero ao canal</div><div class="scard-s">8 ep · Em andamento</div></div>
+        <div class="scard" id="sc1" onclick="selSerie(1)"><div class="scard-em">⚡</div><div class="scard-t">Edição rápida</div><div class="scard-s">5 ep · Planeado</div></div>
+        <div class="scard" id="sc2" onclick="selSerie(2)"><div class="scard-em">📱</div><div class="scard-t">Apps para creators</div><div class="scard-s">6 ep · Planeado</div></div>
+      </div>
+      <div id="serie-eps"></div>
+      <button class="add-dashed"><i class="ti ti-plus"></i> Criar nova série</button>
+    </div>
+  </div>
+
+  <!-- EQUIPA -->
+  <div id="tab-collab" class="sec">
+    <div class="page-header"><div><div class="page-title">Equipa</div><div class="page-sub">Membros e tarefas do teu projeto</div></div></div>
+    <div class="grid-2col">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-users"></i> Membros</div>
+        <div class="collab-row"><div class="cav" style="background:var(--green-light);color:var(--green-dark)">VC</div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Tu</div><div style="font-size:10px;color:var(--text-3)">Criador principal</div></div><span class="tag tag-green">Admin</span></div>
+        <div class="collab-row"><div class="cav" style="background:var(--blue);color:var(--blue-text)">ED</div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Editor</div><div style="font-size:10px;color:var(--text-3)">editor@email.com</div></div><span class="tag tag-blue">Editor</span></div>
+        <div class="collab-row"><div class="cav" style="background:#FBEAF0;color:#72243E">SM</div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Social Media</div><div style="font-size:10px;color:var(--text-3)">social@email.com</div></div><span class="tag tag-amber">Redes</span></div>
+        <button class="add-dashed"><i class="ti ti-plus"></i> Convidar membro</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-checklist"></i> Tarefas</div>
+        <div class="task-row"><div class="task-dot" style="background:var(--yt)"></div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Editar vídeo do setup</div><div style="font-size:10px;color:var(--text-3)">Editor · Prazo: hoje</div></div><span class="tag tag-red">Urgente</span></div>
+        <div class="task-row"><div class="task-dot" style="background:#EF9F27"></div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Criar thumbnail do tutorial</div><div style="font-size:10px;color:var(--text-3)">Social Media · Amanhã</div></div><span class="tag tag-amber">Pendente</span></div>
+        <div class="task-row"><div class="task-dot" style="background:var(--green)"></div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Agendar posts da semana</div><div style="font-size:10px;color:var(--text-3)">Social Media · Sexta</div></div><span class="tag tag-green">Em andamento</span></div>
+        <div class="task-row" style="opacity:.5"><div class="task-dot" style="background:var(--green)"></div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text);text-decoration:line-through">Roteiro do ep 4</div><div style="font-size:10px;color:var(--text-3)">Tu · Concluído</div></div><span class="tag tag-green">Feito</span></div>
+        <button class="add-dashed"><i class="ti ti-plus"></i> Nova tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="tab-notifs" class="sec">
+    <div class="page-header"><div><div class="page-title">Alertas e lembretes</div><div class="page-sub">Fica sempre a par do teu conteúdo</div></div><button class="btn btn-outline" style="font-size:12px">Marcar todas como lidas</button></div>
+    <div class="card">
+      <div class="notif-row unread"><div class="notif-icon" style="background:var(--amber)"><i class="ti ti-clock" style="color:var(--amber-text)"></i></div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Vídeo publica em 2 horas</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">"Como editar em 1 hora" · YouTube, Instagram e TikTok</div></div><div style="font-size:10px;color:var(--text-3)">Agora</div></div>
+      <div class="notif-row unread"><div class="notif-icon" style="background:var(--green-light)"><i class="ti ti-trending-up" style="color:var(--green-mid)"></i></div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Pico de engajamento detetado</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">O teu vídeo "Setup completo" teve +340% de views nas últimas 3h</div></div><div style="font-size:10px;color:var(--text-3)">1h atrás</div></div>
+      <div class="notif-row unread"><div class="notif-icon" style="background:var(--blue)"><i class="ti ti-star" style="color:var(--blue-text)"></i></div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Meta de seguidores quase atingida!</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">Estás a 2.600 seguidores de bater 130K!</div></div><div style="font-size:10px;color:var(--text-3)">3h atrás</div></div>
+      <div class="notif-row read"><div class="notif-icon" style="background:var(--bg)"><i class="ti ti-user-plus" style="color:var(--text-3)"></i></div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--text)">Novo membro na equipa</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">Social Media aceitou o convite</div></div><div style="font-size:10px;color:var(--text-3)">Ontem</div></div>
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px">Configurar lembretes automáticos</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;padding:8px;background:var(--bg);border-radius:var(--radius-sm)"><input type="checkbox" checked> Vídeo publica em 2h</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;padding:8px;background:var(--bg);border-radius:var(--radius-sm)"><input type="checkbox" checked> Pico de engajamento</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;padding:8px;background:var(--bg);border-radius:var(--radius-sm)"><input type="checkbox"> Semana sem conteúdo</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer;padding:8px;background:var(--bg);border-radius:var(--radius-sm)"><input type="checkbox" checked> Meta de seguidores</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// Navigation
+function go(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.getElementById('tab-' + id).classList.add('on');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (id === 'horarios') renderHeat(curPlat);
+}
+
+// Platform tags (generator)
+let selPtags = ['yt'];
+function tPtag(p) {
+  const el = document.getElementById('pt-' + p);
+  if (selPtags.includes(p)) {
+    if (selPtags.length > 1) { selPtags = selPtags.filter(x => x !== p); el.className = 'ptag'; }
+  } else { selPtags.push(p); el.className = 'ptag on-' + p; }
+}
+
+// AI Caption Generator
+let histData = [];
+async function genCaption() {
+  const topic = document.getElementById('g-topic').value.trim();
+  if (!topic) { alert('Descreve o vídeo primeiro!'); return; }
+  const tone = document.getElementById('g-tone').value;
+  const niche = document.getElementById('g-niche').value;
+  const plats = selPtags.map(p => ({ yt: 'YouTube', ig: 'Instagram', tk: 'TikTok' }[p])).join(', ');
+  const btn = document.getElementById('g-btn');
+  const res = document.getElementById('g-result');
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader spin"></i> A gerar...';
+  res.className = 'result-box'; res.style.minHeight = '200px'; res.textContent = '';
+  document.getElementById('copy-btn').style.display = 'none';
+  document.getElementById('save-btn').style.display = 'none';
+  const prompt = `Você é especialista em redes sociais para criadores de conteúdo de língua portuguesa.\n\nGere uma legenda completa para um vídeo sobre: "${topic}"\nPlataforma(s): ${plats}\nTom: ${tone}\nNicho: ${niche}\n\nFormato:\n📝 LEGENDA\n[legenda com emojis e call to action]\n\n#️⃣ HASHTAGS\n[15-20 hashtags relevantes]\n\n⏰ TÍTULO SUGERIDO\n[título otimizado para SEO, máx 60 caracteres]\n\n💡 DICA DE ALCANCE\n[uma dica rápida e prática]\n\nEscreva em português. Seja criativo e autêntico.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }) });
+    const d = await r.json();
+    const text = d.content?.map(c => c.text || '').join('') || 'Erro ao gerar.';
+    res.textContent = text;
+    document.getElementById('copy-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    window._lastCaption = { topic, text, plats, date: new Date().toLocaleDateString('pt-PT') };
+  } catch(e) { res.textContent = 'Erro de conexão. Tenta novamente.'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-sparkles"></i> Gerar com IA';
+}
+
+function copyR() {
+  navigator.clipboard.writeText(document.getElementById('g-result').textContent).then(() => {
+    const b = document.getElementById('copy-btn');
+    b.innerHTML = '<i class="ti ti-check"></i> Copiado!';
+    setTimeout(() => { b.innerHTML = '<i class="ti ti-copy"></i> Copiar'; }, 2000);
+  });
+}
+
+function saveHist() {
+  if (!window._lastCaption) return;
+  histData.unshift(window._lastCaption);
+  renderHist();
+  const b = document.getElementById('save-btn');
+  b.innerHTML = '<i class="ti ti-check"></i> Guardado!';
+  setTimeout(() => { b.innerHTML = '<i class="ti ti-bookmark"></i> Guardar'; }, 2000);
+}
+
+function renderHist() {
+  const el = document.getElementById('hist-list');
+  if (!histData.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:4px 0">Nenhuma legenda guardada ainda.</div>'; return; }
+  el.innerHTML = histData.map((h, i) => `<div class="hist-item" onclick="loadHist(${i})"><i class="ti ti-file-text" style="font-size:15px;color:var(--text-3);flex-shrink:0"></i><div class="hist-txt">${h.topic} · ${h.plats}</div><div class="hist-date">${h.date}</div></div>`).join('');
+}
+
+function loadHist(i) {
+  const h = histData[i];
+  document.getElementById('g-topic').value = h.topic;
+  const res = document.getElementById('g-result');
+  res.className = 'result-box'; res.textContent = h.text;
+  document.getElementById('copy-btn').style.display = 'inline-flex';
+  window._lastCaption = h;
+}
+
+// SEO Generator
+async function genSEO() {
+  const topic = document.getElementById('seo-topic').value.trim();
+  if (!topic) { alert('Escreve o tema do vídeo!'); return; }
+  const plat = document.getElementById('seo-plat').value;
+  const btn = document.getElementById('seo-btn');
+  const res = document.getElementById('seo-result');
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader spin"></i> A analisar...';
+  res.innerHTML = '<div style="font-size:12px;color:var(--text-3)">A analisar SEO...</div>';
+  const prompt = `Especialista em SEO para ${plat} em Portugal e Brasil.\n\nTema: "${topic}"\n\nGere 3 títulos otimizados. Para cada um:\n- Título (máx 60 caracteres)\n- Score: A (ótimo), B (bom) ou C (fraco)\n- Motivo numa linha\n\nResponde APENAS em JSON válido sem markdown:\n{"titulos":[{"titulo":"...","score":"A","motivo":"..."},{"titulo":"...","score":"B","motivo":"..."},{"titulo":"...","score":"C","motivo":"..."}]}`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 500, messages: [{ role: 'user', content: prompt }] }) });
+    const d = await r.json();
+    const raw = d.content?.map(c => c.text || '').join('').replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+    const sc = { A: 'score-a', B: 'score-b', C: 'score-c' };
+    res.innerHTML = parsed.titulos.map(t => `<div class="seo-row"><div class="seo-score ${sc[t.score]}">${t.score}</div><div><div style="font-size:12px;font-weight:600;color:var(--text)">${t.titulo}</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">${t.motivo}</div></div></div>`).join('');
+  } catch(e) { res.innerHTML = '<div style="font-size:12px;color:var(--text-3)">Erro ao analisar. Tenta novamente.</div>'; }
+  btn.disabled = false; btn.innerHTML = '<i class="ti ti-search"></i> Analisar e gerar';
+}
+
+// Heatmap
+const heatD = {
+  yt: { hours: ['08h','10h','12h','14h','16h','18h','20h','22h'], vals: [[1,1,2,1,1,1,1],[2,2,3,2,2,2,2],[2,3,3,2,3,3,2],[1,2,2,2,2,2,1],[2,3,3,2,3,3,2],[3,4,4,3,4,4,3],[4,5,5,4,5,5,4],[3,4,4,3,4,4,3]], best: [{d:'Sábado',t:'20h',s:'Ótimo'},{d:'Domingo',t:'20h',s:'Ótimo'},{d:'Terça',t:'20h',s:'Bom'},{d:'Quinta',t:'18h',s:'Bom'}] },
+  ig: { hours: ['07h','09h','11h','13h','15h','17h','19h','21h'], vals: [[2,2,2,2,2,2,2],[3,3,4,3,3,3,3],[3,4,4,3,4,4,3],[2,3,3,3,3,3,2],[2,3,3,2,3,3,2],[3,4,5,3,4,4,3],[4,5,5,4,5,5,4],[3,4,4,3,4,4,3]], best: [{d:'Sexta',t:'19h',s:'Ótimo'},{d:'Sábado',t:'19h',s:'Ótimo'},{d:'Quarta',t:'19h',s:'Bom'},{d:'Segunda',t:'21h',s:'Bom'}] },
+  tk: { hours: ['07h','09h','12h','15h','17h','19h','21h','23h'], vals: [[1,1,2,1,1,1,1],[2,2,3,2,2,2,2],[3,3,4,3,3,3,3],[2,3,3,3,3,3,2],[3,4,4,3,4,4,3],[4,5,5,4,5,5,4],[5,5,5,5,5,5,5],[3,4,4,3,4,4,3]], best: [{d:'Todo dia',t:'21h',s:'Ótimo'},{d:'Sexta',t:'23h',s:'Ótimo'},{d:'Sábado',t:'19h',s:'Bom'},{d:'Domingo',t:'21h',s:'Bom'}] }
+};
+const days = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+const cols = ['','#E1F5EE','#9FE1CB','#5DCAA5','#1D9E75','#085041'];
+const tips = ['','Baixo','Razoável','Médio','Bom','Ótimo'];
+let curPlat = 'yt';
+
+function selP(p) {
+  curPlat = p;
+  ['yt','ig','tk'].forEach(x => { document.getElementById('ps-' + x).className = 'psel' + (x === p ? ' a-' + p : ''); });
+  renderHeat(p);
+}
+
+function renderHeat(p) {
+  const d = heatD[p];
+  let h = '<div></div>' + days.map(x => `<div class="hm-day">${x}</div>`).join('');
+  d.hours.forEach((hr, hi) => {
+    h += `<div class="hm-label">${hr}</div>`;
+    days.forEach((_, di) => { const v = d.vals[hi][di]; h += `<div class="hm-cell" style="background:${cols[v]}" data-t="${tips[v]}"></div>`; });
+  });
+  document.getElementById('heatmap').innerHTML = h;
+  const sc = { 'Ótimo': 'tag-green', 'Bom': 'tag-amber' };
+  document.getElementById('best-slots').innerHTML = d.best.map(s => `<div class="bslot"><div class="bslot-time">${s.t}</div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--text)">${s.d}</div><div style="font-size:10px;color:var(--text-3)">Maior engajamento</div></div><span class="tag ${sc[s.s]}">${s.s}</span></div>`).join('');
+}
+renderHeat('yt');
+
+// Series
+const seriesData = [
+  { eps: [{n:1,t:'Por que criar um canal em 2026?',s:'Motivação e panorama',st:'done'},{n:2,t:'Equipamento mínimo para começar',s:'Câmera, luz e microfone',st:'done'},{n:3,t:'Como roteirizar os teus vídeos',s:'Estrutura e storytelling',st:'done'},{n:4,t:'Edição para iniciantes',s:'DaVinci e CapCut',st:'next'},{n:5,t:'Thumbnail que gera cliques',s:'Design e psicologia',st:'plan'},{n:6,t:'SEO para YouTube',s:'Títulos, tags e descrição',st:'plan'},{n:7,t:'Como monetizar o canal',s:'AdSense e parcerias',st:'plan'},{n:8,t:'Crescimento orgânico em 90 dias',s:'Estratégia completa',st:'plan'}] },
+  { eps: [{n:1,t:'Edita um vídeo em 30 minutos',s:'Fluxo de trabalho rápido',st:'plan'},{n:2,t:'Atalhos que mudam tudo',s:'DaVinci Resolve',st:'plan'},{n:3,t:'Correção de cor em 5 minutos',s:'LUTs e grading',st:'plan'},{n:4,t:'Áudio profissional sem plugin',s:'Técnicas nativas',st:'plan'},{n:5,t:'Export rápido para todas as redes',s:'Configurações ideais',st:'plan'}] },
+  { eps: [{n:1,t:'CapCut — o guia completo',s:'Edição mobile',st:'plan'},{n:2,t:'Canva para thumbnails',s:'Templates e dicas',st:'plan'},{n:3,t:'TubeBuddy e VidIQ',s:'Crescimento no YouTube',st:'plan'},{n:4,t:'Notion para organizar ideias',s:'Sistema de conteúdo',st:'plan'},{n:5,t:'IA para scripts',s:'Claude e ChatGPT',st:'plan'},{n:6,t:'Apps de agendamento',s:'Buffer, Later e mais',st:'plan'}] }
+];
+const stL = { done: 'Gravado', next: 'Próximo', plan: 'Planeado' };
+const stC = { done: 'tag-green', next: 'tag-amber', plan: 'tag-gray' };
+
+function selSerie(i) {
+  document.querySelectorAll('.scard').forEach((c, j) => { c.className = 'scard' + (i === j ? ' on' : ''); });
+  document.getElementById('serie-eps').innerHTML = seriesData[i].eps.map(e => `<div class="ep"><div class="ep-n">${e.n}</div><div style="flex:1;min-width:0"><div class="ep-t">${e.t}</div><div class="ep-s">${e.s}</div></div><span class="tag ${stC[e.st]}">${stL[e.st]}</span></div>`).join('');
+}
+selSerie(0);
+</script>
+</body>
+</html>
